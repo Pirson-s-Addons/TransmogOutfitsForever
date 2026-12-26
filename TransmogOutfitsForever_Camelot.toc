@@ -1,0 +1,136 @@
+## Interface: 16001, 16002
+## Version: 1.00
+## Author: Pirson
+## IconTexture: Interface\AddOns\TransmogOutfitsForever\img\icon_tof
+## Title: |cffd597ffTransmog Outfits Forever|r
+
+# https://warcraft.wiki.gg/wiki/Addon_Categories
+## Category: Transmogrification
+## Category-deDE: Transmogrifikation
+## Category-esES: Transfiguración
+## Category-esMX: Transfiguración
+## Category-frFR: Transmogrification
+## Category-itIT: Trasmogrificazione
+## Category-koKR: 형상변환
+## Category-ptBR: Transmogrificação
+## Category-ruRU: Трансмогрификация
+## Category-zhCN: 幻化
+## Category-zhTW: 塑形
+## Category-plPL: Transmogryfikacja
+## Category-svSE: Transmogrifiering
+## Category-noNO: Transmogrifisering
+## Category-csCZ: Transmogrifikace
+## Category-nlNL: Transmogrificatie
+## Category-roRO: Transmogrificare
+## Category-huHU: Transzmogrifikáció
+## Category-elGR: Μεταμόρφωση εμφάνισης
+## Category-ukUA: Трансмогрифікація
+## Category-daDK: Transmogrificering
+## Category-fiFI: Transmogrifikaatio
+## Category-skSK: Transmogrifikácia
+## Category-bgBG: Трансмогрификация
+## Category-hrHR: Transmogrifikacija
+## Category-srRS: Трансмогрификација
+## Category-slSI: Transmogrifikacija
+## Category-ltLT: Transmogrifikacija
+## Category-lvLV: Transmogrifikācija
+## Category-etEE: Transmogrifikatsioon
+## Category-idID: Transmogrifikasi
+## Category-msMY: Transmogrifikasi
+## Category-faIR: تغییر ظاهر
+## Category-heIL: טרנסמוג
+## Category-bnBD: ট্রান্সমগ
+## Category-urPK: ٹرانسموگ
+## Category-taIN: டிரான்ஸ்மாக்
+## Category-teIN: ట్రాన్స్‌మాగ్
+## Category-trTR: Transmog
+## Category-jaJP: トランスモグ
+## Category-arSA: Transmog
+## Category-hiIN: Transmog
+## Category-thTH: Transmog
+## Category-viVN: Transmog
+
+## Notes: |cFF33CCFFSee the transmog outfits of all your characters in 3D and change yours anywhere.|r
+## Notes-deDE: |cFF33CCFFSieh die Transmog-Outfits all deiner Charaktere in 3D und wechsle deins überall.|r
+## Notes-esES: |cFF33CCFFMira en 3D los atuendos de todos tus personajes y cámbiate donde quieras.|r
+## Notes-esMX: |cFF33CCFFMira en 3D los atuendos de todos tus personajes y cámbiate donde quieras.|r
+## Notes-frFR: |cFF33CCFFVoyez en 3D les tenues de tous vos personnages et changez la vôtre n'importe où.|r
+## Notes-itIT: |cFF33CCFFGuarda in 3D i completi di tutti i tuoi personaggi e cambia il tuo ovunque.|r
+## Notes-koKR: |cFF33CCFF모든 캐릭터의 형상변환 복장을 3D로 보고 어디서나 갈아입으세요.|r
+## Notes-ptBR: |cFF33CCFFVeja em 3D os visuais de todos os seus personagens e troque o seu em qualquer lugar.|r
+## Notes-ruRU: |cFF33CCFFСмотрите в 3D комплекты трансмогрификации всех персонажей и меняйте свой где угодно.|r
+## Notes-zhCN: |cFF33CCFF以3D方式查看所有角色的幻化外观方案，随时随地更换。|r
+## Notes-zhTW: |cFF33CCFF以3D方式查看所有角色的塑形外觀組合，隨時隨地更換。|r
+## Notes-plPL: |cFF33CCFFOglądaj w 3D stroje wszystkich postaci i zmieniaj swój w dowolnym miejscu.|r
+## Notes-svSE: |cFF33CCFFSe alla dina karaktärers klädslar i 3D och byt din var som helst.|r
+## Notes-noNO: |cFF33CCFFSe antrekkene til alle karakterene dine i 3D og bytt ditt hvor som helst.|r
+## Notes-csCZ: |cFF33CCFFProhlížej si ve 3D oděvy všech svých postav a měň ten svůj kdekoli.|r
+## Notes-nlNL: |cFF33CCFFBekijk de outfits van al je personages in 3D en wissel de jouwe overal.|r
+## Notes-roRO: |cFF33CCFFVezi în 3D ținutele tuturor personajelor tale și schimb-o pe a ta oriunde.|r
+## Notes-huHU: |cFF33CCFFNézd meg 3D-ben minden karaktered öltözékét, és cseréld a sajátodat bárhol.|r
+## Notes-elGR: |cFF33CCFFΔες σε 3D τις εμφανίσεις όλων των χαρακτήρων σου και άλλαξε τη δική σου οπουδήποτε.|r
+## Notes-ukUA: |cFF33CCFFПереглядайте в 3D комплекти всіх своїх персонажів і змінюйте свій будь-де.|r
+## Notes-daDK: |cFF33CCFFSe alle dine karakterers dragter i 3D, og skift din hvor som helst.|r
+## Notes-fiFI: |cFF33CCFFKatso kaikkien hahmojesi asut 3D:nä ja vaihda omasi missä tahansa.|r
+## Notes-skSK: |cFF33CCFFPrezeraj si v 3D odevy všetkých svojich postáv a meň ten svoj kdekoľvek.|r
+## Notes-bgBG: |cFF33CCFFВижте в 3D тоалетите на всички свои герои и сменяйте своя навсякъде.|r
+## Notes-hrHR: |cFF33CCFFPogledaj u 3D odjevne kombinacije svih svojih likova i promijeni svoju bilo gdje.|r
+## Notes-srRS: |cFF33CCFFПогледај у 3D одевне комбинације свих својих ликова и промени своју било где.|r
+## Notes-slSI: |cFF33CCFFOglej si oprave vseh svojih likov v 3D in zamenjaj svojo kjer koli.|r
+## Notes-ltLT: |cFF33CCFFPeržiūrėk visų savo veikėjų aprangas 3D ir keisk savąją bet kur.|r
+## Notes-lvLV: |cFF33CCFFSkati visu savu varoņu tērpus 3D un maini savējo jebkur.|r
+## Notes-etEE: |cFF33CCFFVaata kõigi oma tegelaste riietusi 3D-s ja vaheta enda oma kõikjal.|r
+## Notes-idID: |cFF33CCFFLihat busana semua karaktermu dalam 3D dan ganti milikmu di mana saja.|r
+## Notes-msMY: |cFF33CCFFLihat pakaian semua watak anda dalam 3D dan tukar pakaian anda di mana-mana.|r
+## Notes-faIR: |cFF33CCFFلباس‌های همه شخصیت‌هایت را سه‌بعدی ببین و لباس خودت را هر جا عوض کن.|r
+## Notes-heIL: |cFF33CCFFצפו בתלבושות של כל הדמויות שלכם בתלת-ממד והחליפו את שלכם בכל מקום.|r
+## Notes-bnBD: |cFF33CCFFআপনার সব চরিত্রের পোশাক 3D-তে দেখুন এবং যেকোনো জায়গায় নিজেরটি বদলান।|r
+## Notes-urPK: |cFF33CCFFاپنے تمام کرداروں کے لباس 3D میں دیکھیں اور اپنا لباس کہیں بھی بدلیں۔|r
+## Notes-taIN: |cFF33CCFFஉங்கள் எல்லா கதாபாத்திரங்களின் உடைகளையும் 3D-இல் பார்த்து, உங்களுடையதை எங்கும் மாற்றுங்கள்.|r
+## Notes-teIN: |cFF33CCFFమీ అన్ని పాత్రల దుస్తులను 3Dలో చూడండి, మీవి ఎక్కడైనా మార్చుకోండి.|r
+## Notes-trTR: |cFF33CCFFTüm karakterlerinin kıyafetlerini 3D gör ve kendininkini her yerde değiştir.|r
+## Notes-jaJP: |cFF33CCFF全キャラクターの衣装を3Dで確認し、どこでも着替えられます。|r
+## Notes-arSA: |cFF33CCFFشاهد أزياء جميع شخصياتك بشكل ثلاثي الأبعاد وغيّر زيّك في أي مكان.|r
+## Notes-hiIN: |cFF33CCFFअपने सभी किरदारों के आउटफ़िट 3D में देखें और अपना कहीं भी बदलें।|r
+## Notes-thTH: |cFF33CCFFดูชุดของตัวละครทั้งหมดแบบ 3D และเปลี่ยนชุดของคุณได้ทุกที่|r
+## Notes-viVN: |cFF33CCFFXem trang phục của mọi nhân vật ở dạng 3D và thay đồ ở bất cứ đâu.|r
+
+## SavedVariables: TransmogOutfitsForeverDB
+## X-Curse-Project-ID: 1906374
+## X-Wago-ID: nKWew4NE
+## X-License: All Rights Reserved
+## X-Copyright: Copyright (c) 2026 Pirson
+## X-Website: https://github.com/Pirson-s-Addons/TransmogOutfitsForever
+## X-Localizations: enUS, esES, esMX, deDE, frFR, itIT, ptBR, ruRU, koKR, zhCN, zhTW, plPL, svSE, noNO, trTR, jaJP, arSA, hiIN, thTH, viVN, csCZ
+## X-Embeds: LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0
+## AddonCompartmentFunc: TransmogOutfitsForever_OnAddonCompartmentClick
+
+# WoW Forever: el sufijo _Camelot es el game type que busca ese cliente
+
+Libs/embeds.xml
+Locales/enUS.lua
+Locales/esES.lua
+Locales/deDE.lua
+Locales/frFR.lua
+Locales/itIT.lua
+Locales/ptBR.lua
+Locales/ruRU.lua
+Locales/koKR.lua
+Locales/zhCN.lua
+Locales/zhTW.lua
+Locales/plPL.lua
+Locales/svSE.lua
+Locales/noNO.lua
+Locales/trTR.lua
+Locales/jaJP.lua
+Locales/arSA.lua
+Locales/hiIN.lua
+Locales/thTH.lua
+Locales/viVN.lua
+Locales/csCZ.lua
+Core/TransmogOutfitsForever.lua
+UI/GamepadNav.lua
+UI/About.lua
+UI/Minimap.lua
+UI/Main.lua
+UI/Options.lua

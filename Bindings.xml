@@ -1,0 +1,7 @@
+<!-- Tecla de Transmog Outfits Forever (Opciones > Atajos de teclado > AddOns). El nombre, en
+     BINDING_NAME_* de Core/TransmogOutfitsForever.lua. -->
+<Bindings>
+    <Binding name="TRANSMOGOUTFITSFOREVER_TOGGLE" header="TRANSMOGOUTFITSFOREVER" category="ADDONS">
+        TransmogOutfitsForever_OnAddonCompartmentClick()
+    </Binding>
+</Bindings>

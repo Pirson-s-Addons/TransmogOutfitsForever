@@ -1,0 +1,41 @@
+<p align="center"><a href="https://www.curseforge.com/wow/addons/transmog-outfits-forever"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/.github/main/profile/assets/readme-to-en.svg" width="100%" alt="Transmog Outfits Forever"/></a></p>
+
+<p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
+
+<p align="center">
+<a href="https://www.curseforge.com/wow/addons/transmog-outfits-forever"><b>CurseForge</b></a> ·
+<a href="https://github.com/Pirson-s-Addons/TransmogOutfitsForever/releases/latest"><b>Download</b></a>
+</p>
+
+## What it does
+
+Your saved transmog outfits, out of the transmogrifier. **Transmog Outfits Forever** opens a wardrobe with the outfits of **all your characters** on a 3D model, and lets you change yours with one click, wherever you are. It uses the game's own transmog art, so it feels like part of World of Warcraft.
+
+## Features
+
+- **Change anywhere.** Pick an outfit and click "Wear outfit". Out questing or in the city, no trip to the transmogrifier. "Show my gear" takes you back to your real armor.
+- **All your characters in one place.** Log in once with each one and their outfits stay saved, ready to browse from any other character.
+- **3D preview.** Rotate and zoom the model before you change. The background follows the character's class.
+- **Every piece at a glance.** Purple frames are transmogs, bronze ones are your own gear, and hidden or empty slots have their own look. Hover a piece to see which item it is.
+- **Search.** Type an outfit's or a character's name.
+- **Your names and icons.** Outfits show the name and icon you gave them at the transmogrifier.
+- **Mouse and gamepad**, in 20 languages.
+
+## Usage
+
+- `/tof`, the minimap button or the addon menu opens the wardrobe. You can also set a key in **Options → Keybindings → AddOns**.
+- Click an outfit to preview it, then **Wear outfit**.
+- Click a character's name to show or hide its outfits.
+- `/tof options` opens the options: minimap button and window size.
+
+## Notes
+
+- Outfits are created and edited at a transmogrifier; this addon shows them and changes between them.
+- You can look at another character's outfits, but to wear them you have to log in with that character.
+- WoW does not tell addons what your other characters look like, so their outfits are shown on your current character, with the other one's race when the game allows it.
+- The window closes when combat starts and comes back afterwards.
+- WoW Forever only.
+
+<br/>
+
+<p align="center"><a href="https://github.com/Pirson-s-Addons"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/.github/main/profile/assets/readme-footer-en.svg" width="100%" alt="Part of Pirson's Addons. See all addons."/></a></p>
