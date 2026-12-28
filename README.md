@@ -7,6 +7,23 @@
 <a href="https://github.com/Pirson-s-Addons/TransmogOutfitsForever/releases/latest"><b>Download</b></a>
 </p>
 
+## Screenshots
+
+<p align="center">
+<img src="https://media.forgecdn.net/attachments/2502/231/transmog-outfits-forever-gif.gif" width="560" alt="Pick an outfit, preview it in 3D and wear it with one click"><br>
+<sub>Pick an outfit, preview it in 3D and wear it with one click</sub>
+</p>
+
+<table>
+<tr>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/209/screenshot_1_wear-png.png" alt="The outfit you are wearing, piece by piece"><br><sub>The outfit you are wearing, piece by piece</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/210/screenshot_2_switch-png.png" alt="Change right where you are, and back to your own gear"><br><sub>Change right where you are, and back to your own gear</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/211/screenshot_3_all_characters-png.png" alt="The outfits of your other characters"><br><sub>The outfits of your other characters</sub></td>
+</tr>
+</table>
+
 ## What it does
 
 Your saved transmog outfits, out of the transmogrifier. **Transmog Outfits Forever** opens a wardrobe with the outfits of **all your characters** on a 3D model, and lets you change yours with one click, wherever you are. It uses the game's own transmog art, so it feels like part of World of Warcraft.

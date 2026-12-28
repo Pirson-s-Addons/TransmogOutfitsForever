@@ -7,6 +7,23 @@
 <a href="https://github.com/Pirson-s-Addons/TransmogOutfitsForever/releases/latest"><b>Descargar</b></a>
 </p>
 
+## Capturas
+
+<p align="center">
+<img src="https://media.forgecdn.net/attachments/2502/231/transmog-outfits-forever-gif.gif" width="560" alt="Elige un atuendo, míralo en 3D y póntelo con un clic"><br>
+<sub>Elige un atuendo, míralo en 3D y póntelo con un clic</sub>
+</p>
+
+<table>
+<tr>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/209/screenshot_1_wear-png.png" alt="El atuendo que llevas, pieza a pieza"><br><sub>El atuendo que llevas, pieza a pieza</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/210/screenshot_2_switch-png.png" alt="Cámbiate donde estés y vuelve a tu equipo cuando quieras"><br><sub>Cámbiate donde estés y vuelve a tu equipo cuando quieras</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/211/screenshot_3_all_characters-png.png" alt="Los atuendos de tus otros personajes"><br><sub>Los atuendos de tus otros personajes</sub></td>
+</tr>
+</table>
+
 ## Qué hace
 
 Tus atuendos de transfiguración, fuera del transfigurador. **Transmog Outfits Forever** abre un ropero con los atuendos de **todos tus personajes** en un modelo 3D y te deja cambiarte el tuyo con un clic, estés donde estés. Usa el arte de transfiguración del propio juego, así que parece parte de World of Warcraft.
