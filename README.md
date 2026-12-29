@@ -32,6 +32,8 @@ Your saved transmog outfits, out of the transmogrifier. **Transmog Outfits Forev
 
 - **Change anywhere.** Pick an outfit and click "Wear outfit". Out questing or in the city, no trip to the transmogrifier. "Show my gear" takes you back to your real armor.
 - **All your characters in one place.** Log in once with each one and their outfits stay saved, ready to browse from any other character.
+- **Copy other players' outfits.** Inspect a player and click the transmog icon in the corner of their model. It stays saved in its own tab, as a card with the scenery of their class and a bar with how many of its pieces you already have.
+- **Find any piece.** Click a piece to see if you have that look, every item that gives it, the kind of source and its Wowhead link. With [Dungeon Quest Atlas](https://www.curseforge.com/wow/addons/dungeon-quest-atlas) installed you also get the boss and dungeon, when it knows them.
 - **3D preview.** Rotate and zoom the model before you change. The background follows the character's class.
 - **Every piece at a glance.** Purple frames are transmogs, bronze ones are your own gear, and hidden or empty slots have their own look. Hover a piece to see which item it is.
 - **Search.** Type an outfit's or a character's name.
@@ -43,6 +45,9 @@ Your saved transmog outfits, out of the transmogrifier. **Transmog Outfits Forev
 - `/tof`, the minimap button or the addon menu opens the wardrobe. You can also set a key in **Options → Keybindings → AddOns**.
 - Click an outfit to preview it, then **Wear outfit**.
 - Click a character's name to show or hide its outfits.
+- The tabs on the right side switch between your characters and the copied outfits.
+- Inspect a player and click the transmog icon to copy their outfit. To delete a copy, click its red icon (or right-click it).
+- Click a piece to find where to get it. On weapons, use right-click.
 - `/tof options` opens the options: minimap button and window size.
 
 ## Notes
@@ -50,6 +55,7 @@ Your saved transmog outfits, out of the transmogrifier. **Transmog Outfits Forev
 - Outfits are created and edited at a transmogrifier; this addon shows them and changes between them.
 - You can look at another character's outfits, but to wear them you have to log in with that character.
 - WoW does not tell addons what your other characters look like, so their outfits are shown on your current character, with the other one's race when the game allows it.
+- Copied outfits are for looking at and for finding their pieces; to wear one, set it up at a transmogrifier. They are shown on your character, with the other player's race.
 - The window closes when combat starts and comes back afterwards.
 - WoW Forever only.
 

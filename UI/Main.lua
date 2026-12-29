@@ -6,18 +6,21 @@ local T = C_TransmogOutfitInfo
 -- VENTANA
 -- ==========================================
 -- Con las piezas del transfigurador del juego (sus atlas), para que el jugador ya la conozca.
--- Izquierda: buscador, personajes (se pliegan) y sus atuendos. Derecha: el atuendo elegido puesto
--- en un modelo 3D, sobre el fondo de la clase del personaje, con sus piezas a los lados y el
--- boton de ponerselo.
+-- Dos paginas, con las pestanas laterales del juego: tus personajes, en dorado, y los atuendos
+-- copiados de otros jugadores, en morado. Izquierda: buscador y personajes (se pliegan) con sus
+-- atuendos, o una postal por atuendo copiado. Derecha: el atuendo elegido puesto en un modelo 3D,
+-- sobre el fondo de la clase del personaje, con sus piezas a los lados y, debajo, el boton de
+-- ponerselo o cuantas piezas tienes ya.
 -- Ese boton es seguro (type "outfit"), asi que la ventana no se puede abrir ni cerrar en
 -- combate: se cierra al empezar y, si estaba abierta, vuelve al acabar.
 
 local WIDTH, HEIGHT = 850, 620
 local LIST_WIDTH = 290 -- la tarjeta de un atuendo elegido necesita 200 de ancho: sus cortes son fijos
-local HEAD_HEIGHT, ROW_HEIGHT = 32, 48
+local HEAD_HEIGHT, ROW_HEIGHT, CARD_HEIGHT = 32, 48, 66
 local ROW_WIDTH = LIST_WIDTH - 30
 local SLOT, SLOT_STEP, SLOT_TOP = 50, 55, 92
 local SCENE_ID = 290 -- la escena de la ventana de transfigurar
+local COPIES = ns.COPIES -- "personaje" de los atuendos copiados
 local QUESTION_MARK = 134400 -- icono de los atuendos a los que no se les ha puesto uno
 local CHEST, MAINHAND, OFFHAND, RANGED = 5, 16, 17, 18
 
@@ -25,10 +28,11 @@ local CHEST, MAINHAND, OFFHAND, RANGED = 5, 16, 17, 18
 local LEFT = { 1, 3, 15, 5, 4, 19, 9 }
 local RIGHT = { 10, 6, 7, 8, MAINHAND, OFFHAND, RANGED }
 
-local frame, panel, scene, controls, list, wear, note, hint, title, subtitle, search, tip, glow
-local heads, rows, pieces = {}, {}, {}
+local frame, panel, scene, controls, list, wear, note, hint, title, subtitle, search, tip, glow, progress
+local heads, rows, cards, pieces, tabs = {}, {}, {}, {}, {}
 local open = {}            -- personajes desplegados: { [GUID] = true }
-local selGUID, selID       -- atuendo elegido
+local selGUID, selID       -- atuendo elegido; con COPIES, la pagina de los copiados
+local awayGUID, awayID     -- el que estaba elegido en la otra pagina
 local showRanged = false   -- arma a distancia en vez de las de mano
 local pending = false      -- faltan datos de alguna pieza
 local lastActive           -- el que llevaba puesto, para el destello al cambiarse
@@ -36,13 +40,18 @@ local lastActive           -- el que llevaba puesto, para el destello al cambiar
 local ShowModel, LastSeen -- se definen mas abajo
 
 local function Selected()
+    if selGUID == COPIES then -- una copia es su propio personaje
+        local copy = ns.FindOutfit(ns.db.copies, selID)
+        return copy, copy
+    end
     local char = selGUID and ns.db.chars[selGUID]
     return char, char and ns.FindOutfit(char, selID)
 end
 
-local function ClassColored(char)
+local function ClassColored(char, text)
     local color = RAID_CLASS_COLORS[char.class]
-    return color and color:WrapTextInColorCode(char.name) or char.name
+    text = text or char.name
+    return color and color:WrapTextInColorCode(text) or text
 end
 
 -- Sin icono propio, el de su pechera o, si no lleva, el de su primera pieza: mas facil de
@@ -91,10 +100,10 @@ end
 
 function ShowModel()
     local char, outfit = Selected()
-    if scene.previousActor then
-        scene.previousActor:ClearModel()
-        scene.previousActor = nil
-    end
+    -- Cada raza usa un actor distinto y el juego los reaprovecha, con el modelo que tuvieran, al abrir
+    -- la ventana: se vacian todos o se ven dos personajes a la vez
+    for actor in scene:EnumerateActiveActors() do actor:ClearModel() end
+    scene.previousActor = nil
     if not (outfit and outfit.slots) then return end
     local mine = char == ns.me
     local actor = scene:GetPlayerActor(nil, nil, char.raceFile, char.sex) or scene:GetPlayerActor()
@@ -113,6 +122,9 @@ end
 -- Piezas
 -- ------------------------------------------
 
+-- Pieza con un objeto detras: se puede buscar
+local function Findable(piece) return piece and not piece.hidden and piece.id ~= 0 end
+
 local function PieceTooltip(self)
     local piece = self.piece
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -123,8 +135,11 @@ local function PieceTooltip(self)
         GameTooltip:SetText(self.slotName)
     end
     if piece and piece.hidden then GameTooltip:AddLine(L.PIECE_HIDDEN, 0.8, 0.8, 0.8, true) end
-    if piece and piece.worn then GameTooltip:AddLine(L.PIECE_WORN, 0.77, 0.5, 0.95, true) end
+    if piece and piece.worn then
+        GameTooltip:AddLine(selGUID == COPIES and L.PIECE_OWN or L.PIECE_WORN, 0.77, 0.5, 0.95, true)
+    end
     if self.weapon and piece then GameTooltip:AddLine(L.WEAPON_TOGGLE, 0, 1, 0, true) end
+    if Findable(piece) then GameTooltip:AddLine(self.weapon and L.FIND_RIGHT_CLICK or L.FIND_CLICK, 0, 1, 0, true) end
     GameTooltip:Show()
 end
 
@@ -145,10 +160,19 @@ local function Atlas(parent, layer, atlas, w, h, sub)
     return t
 end
 
-local function CreatePiece(parent, inv, point, x, y)
+local function CreateBar(parent)
+    local bar = CreateFrame("StatusBar", nil, parent)
+    bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+    local back = bar:CreateTexture(nil, "BACKGROUND")
+    back:SetAllPoints()
+    back:SetColorTexture(0, 0, 0, 0.6)
+    return bar
+end
+
+local function CreatePiece(parent, inv, point, x, i)
     local b = CreateFrame("Button", nil, parent)
     b:SetSize(SLOT, SLOT)
-    b:SetPoint(point, x, y)
+    b:SetPoint(point, x, -SLOT_TOP - (i - 1) * SLOT_STEP)
     b.slotName, b.empty = _G[SLOT_INFO[inv][1]] or "", "transmog-gearslot-unassigned-" .. SLOT_INFO[inv][2]
     b.weapon = inv >= MAINHAND and inv <= RANGED
     b.icon = b:CreateTexture(nil, "BACKGROUND")
@@ -157,19 +181,49 @@ local function CreatePiece(parent, inv, point, x, y)
     b.border = Atlas(b, "BORDER", "transmog-gearslot-default", SLOT)
     b.hidden = Atlas(b, "ARTWORK", "transmog-icon-hidden", 28, 23)
     b.seen = Atlas(b, "OVERLAY", "transmog-gearslot-selected", SLOT + 5)
+    b.have = Atlas(b, "OVERLAY", "transmog-icon-checkmark", 18, nil, 1) -- en las copias: ya la tienes
+    b.have:SetPoint("CENTER", 15, -15)
     b:SetHighlightAtlas("transmog-gearslot-default", "ADD")
     b:SetScript("OnEnter", PieceTooltip)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    if b.weapon then
-        b:SetScript("OnClick", function(self)
-            if not self.piece then return end
-            PlaySound(SOUNDKIT.UI_TRANSMOG_GEAR_SLOT_CLICK)
-            showRanged = inv == RANGED
-            ns.Refresh()
-            Dress()
-        end)
+    b.padMain = not b.weapon and "FIND" or nil
+    b.padAlt = b.weapon and "FIND" or nil
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    b:SetScript("OnClick", function(self, button)
+        if not self.piece then return end
+        PlaySound(SOUNDKIT.UI_TRANSMOG_GEAR_SLOT_CLICK)
+        if not self.weapon or button == "RightButton" then
+            if Findable(self.piece) then ns.FindPiece(self.piece.id) end
+            return
+        end
+        showRanged = inv == RANGED
+        ns.Refresh()
+        Dress()
+    end)
+    -- Entrada en cascada, de arriba abajo
+    b.pop = b:CreateAnimationGroup()
+    b.pop:SetToFinalAlpha(true)
+    local fade, grow = b.pop:CreateAnimation("Alpha"), b.pop:CreateAnimation("Scale")
+    fade:SetFromAlpha(0)
+    fade:SetToAlpha(1)
+    grow:SetScaleFrom(1.5, 1.5)
+    grow:SetScaleTo(1, 1)
+    for _, a in ipairs({ fade, grow }) do
+        a:SetStartDelay((i - 1) * 0.05)
+        a:SetDuration(0.22)
+        a:SetSmoothing("OUT")
     end
     pieces[inv] = b
+end
+
+-- Al copiar un atuendo y al cambiar de pestana
+local function Reveal()
+    for _, b in pairs(pieces) do
+        if b:IsShown() then
+            b:SetAlpha(0)
+            b.pop:Restart()
+        end
+    end
 end
 
 local function UpdatePieces(outfit)
@@ -178,6 +232,7 @@ local function UpdatePieces(outfit)
         local piece = slots and slots[inv]
         b.piece = piece
         b:SetShown(slots ~= nil)
+        if not b.pop:IsPlaying() then b:SetAlpha(1) end -- por si se cerro la ventana a medias
         if piece then
             b.icon:SetTexture(piece.tex or QUESTION_MARK)
             b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
@@ -190,6 +245,7 @@ local function UpdatePieces(outfit)
         b.icon:SetDesaturated(piece ~= nil and piece.hidden or false)
         b.icon:SetAlpha(piece and 1 or 0.45)
         b.hidden:SetShown(piece ~= nil and piece.hidden or false)
+        b.have:SetShown(selGUID == COPIES and Findable(piece) and ns.HasLook(piece.id) or false)
         b.seen:SetShown(piece ~= nil and b.weapon and (inv == RANGED) == (showRanged and slots[RANGED] ~= nil))
     end
 end
@@ -200,8 +256,12 @@ end
 
 local function Select(guid, id)
     local other = guid ~= selGUID or id ~= selID
+    if (guid == COPIES) ~= (selGUID == COPIES) then awayGUID, awayID = selGUID, selID end
     selGUID, selID = guid, id
-    if other then showRanged = false end
+    if other then
+        showRanged = false
+        ns.CloseFinder()
+    end
     ns.OnChanged()
     if guid == ns.myGUID and id then ns.ReadFirst(id) end -- por si ha cambiado algo
 end
@@ -210,9 +270,18 @@ StaticPopupDialogs.TRANSMOGOUTFITSFOREVER_FORGET = {
     text = L.DELETE_CONFIRM, button1 = YES, button2 = NO, timeout = 0, whileDead = true, hideOnEscape = true,
     OnAccept = function(_, guid) ns.Forget(guid) end,
 }
+StaticPopupDialogs.TRANSMOGOUTFITSFOREVER_FORGET_COPY = {
+    text = L.COPY_DELETE_CONFIRM, button1 = YES, button2 = NO, timeout = 0, whileDead = true, hideOnEscape = true,
+    OnAccept = function(_, id) ns.ForgetCopy(id) end,
+}
+
+local function AskForgetCopy(row)
+    StaticPopup_Show("TRANSMOGOUTFITSFOREVER_FORGET_COPY", row.name:GetText(), nil, row.id)
+end
 
 local function RowClick(self, button)
     PlaySound(SOUNDKIT.UI_TRANSMOG_ITEM_CLICK)
+    if self.guid == COPIES and button == "RightButton" then return AskForgetCopy(self) end
     if self.id then return Select(self.guid, self.id) end
     if button == "RightButton" then
         if self.guid ~= ns.myGUID then
@@ -224,12 +293,21 @@ local function RowClick(self, button)
     ns.Refresh()
 end
 
-function LastSeen(char)
+function LastSeen(char, text)
     local d = date("*t", char.seen)
-    return L.LAST_SEEN:format(FormatShortDate(d.day, d.month, d.year))
+    return (text or L.LAST_SEEN):format(FormatShortDate(d.day, d.month, d.year))
+end
+
+local function CopyTooltip(self)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText(self.name:GetText())
+    GameTooltip:AddLine(LastSeen(ns.FindOutfit(ns.db.copies, self.id), L.COPIED_ON), 0.8, 0.8, 0.8)
+    GameTooltip:AddLine(L.COPY_ROW_TOOLTIP, 0.8, 0.8, 0.8, true)
+    GameTooltip:Show()
 end
 
 local function RowTooltip(self)
+    if self.guid == COPIES then return CopyTooltip(self) end
     local char = ns.db.chars[self.guid]
     local mine = self.guid == ns.myGUID
     if self.id and not mine then return end
@@ -307,11 +385,117 @@ local function GetRow(i)
     return row
 end
 
+-- Barra de piezas conseguidas: morada y, con todas, dorada. Devuelve cuantas tienes y de cuantas.
+local function SetProgress(bar, outfit, how)
+    local have, total = 0, 0
+    for _, piece in pairs(outfit.slots) do
+        if Findable(piece) then
+            total = total + 1
+            if ns.HasLook(piece.id) then have = have + 1 end
+        end
+    end
+    bar:SetMinMaxValues(0, math.max(1, total))
+    bar:SetValue(have, how or Enum.StatusBarInterpolation.Immediate)
+    if have == total then bar:SetStatusBarColor(1, 0.72, 0.1) else bar:SetStatusBarColor(0.68, 0.32, 0.95) end
+    return have, total
+end
+
+-- Franja del fondo de una clase, sin deformarla: de su parte con mas detalle
+local function SetScenery(t, class, w, h)
+    local i = C_Texture.GetAtlasInfo("dressingroom-background-" .. class:lower())
+    if not i then return end
+    local top, tall = i.topTexCoord, i.bottomTexCoord - i.topTexCoord
+    t:SetTexture(i.file)
+    t:SetTexCoord(i.leftTexCoord, i.rightTexCoord, top + tall * 0.3, top + tall * (0.3 + h / w * i.width / i.height))
+end
+
+-- Atuendo copiado: una postal con el escenario de la clase del jugador
+local function GetCard(i)
+    if cards[i] then return cards[i] end
+    local row = CreateRow(cards, i, CARD_HEIGHT)
+    local function Fill(layer, sub, inset)
+        local t = row:CreateTexture(nil, layer, nil, sub)
+        t:SetPoint("TOPLEFT", inset, -inset)
+        t:SetPoint("BOTTOMRIGHT", -inset, 6 + inset)
+        return t
+    end
+    Fill("BACKGROUND", 0, 0):SetAtlas("transmog-outfit-card")
+    row.scenery = Fill("BACKGROUND", 1, 2)
+    local shade = Fill("BACKGROUND", 2, 2) -- oscuro por la izquierda, donde va el texto
+    shade:SetColorTexture(1, 1, 1)
+    shade:SetGradient("HORIZONTAL", CreateColor(0, 0, 0, 0.8), CreateColor(0, 0, 0, 0))
+    row.selected = Fill("BORDER", 0, 0)
+    row.selected:SetAtlas("transmog-outfit-card-selected-purple")
+    local over = Fill("HIGHLIGHT", 0, 0)
+    over:SetAtlas("transmog-outfit-card-selected-purple")
+    over:SetAlpha(0.5)
+    row.icon = Atlas(row, "ARTWORK", "transmog-gearslot-unassigned-chest", 36)
+    row.icon:SetPoint("CENTER", row, "LEFT", 30, 3)
+    Atlas(row, "OVERLAY", "transmog-outfit-spellframe", 44):SetPoint("CENTER", row.icon)
+    row.count = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.count:SetPoint("TOPRIGHT", -12, -12)
+    row.name:SetPoint("TOPLEFT", 60, -10)
+    row.name:SetPoint("RIGHT", row.count, "LEFT", -6, 0)
+    row.date = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.date:SetPoint("TOPLEFT", 60, -26)
+    row.date:SetAlpha(0.65)
+    row.bar = CreateBar(row)
+    row.bar:SetPoint("BOTTOMLEFT", 60, 16)
+    row.bar:SetPoint("BOTTOMRIGHT", -44, 16)
+    row.bar:SetHeight(5)
+    -- Borrar la copia, con el icono de quitar del transfigurador: discreto hasta que se le pasa el raton
+    local bin = CreateFrame("Button", nil, row)
+    bin:SetSize(24, 24)
+    bin:SetPoint("TOPRIGHT", -11, -26)
+    bin:SetNormalAtlas("transmog-icon-remove")
+    bin:SetHighlightAtlas("transmog-icon-remove", "ADD")
+    bin:SetAlpha(0.7)
+    bin:SetScript("OnClick", function() AskForgetCopy(row) end)
+    bin:SetScript("OnEnter", function(self)
+        self:SetAlpha(1)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(L.COPY_DELETE)
+        GameTooltip:Show()
+    end)
+    bin:SetScript("OnLeave", function(self)
+        self:SetAlpha(0.7)
+        GameTooltip:Hide()
+    end)
+    row.bin = bin
+    return row
+end
+
 local function Matches(text, query) return text:lower():find(query, 1, true) ~= nil end
 
+local function UpdateCopies(query)
+    local n = 0
+    for _, copy in ipairs(ns.db.copies.outfits) do
+        if query == "" or Matches(copy.name, query) then
+            n = n + 1
+            local row = GetCard(n)
+            row.guid, row.id = COPIES, copy.id
+            row:SetPoint("TOPLEFT", 0, -(n - 1) * CARD_HEIGHT)
+            SetScenery(row.scenery, copy.class, ROW_WIDTH - 4, CARD_HEIGHT - 10)
+            row.icon:SetTexture(OutfitIcon(copy))
+            row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+            row.name:SetText(ClassColored(copy))
+            row.date:SetText(LastSeen(copy, "%s"))
+            row.count:SetText(("%d / %d"):format(SetProgress(row.bar, copy)))
+            row.selected:SetShown(copy.id == selID)
+            row:Show()
+        end
+    end
+    return n
+end
+
 local function UpdateList()
-    local nHead, nRow, y = 0, 0, 0
+    local nHead, nRow, nCard, y = 0, 0, 0, 0
     local query = (search:GetText() or ""):lower()
+    local copies = selGUID == COPIES
+    if copies then
+        nCard = UpdateCopies(query)
+        y = nCard * CARD_HEIGHT
+    end
     local active = T.GetActiveOutfitID()
     local function Place(row, guid, id)
         row.guid, row.id = guid, id
@@ -321,7 +505,8 @@ local function UpdateList()
         return row
     end
     local chars = ns.Characters()
-    for _, entry in ipairs(chars) do
+    tip:SetShown(not copies and #chars < 2) -- con dos personajes ya se sabe como va
+    for _, entry in ipairs(copies and {} or chars) do
         local guid, char = entry[1], entry[2]
         -- Buscando: los personajes o atuendos que coincidan, ya desplegados
         local all = query == "" or Matches(char.name, query)
@@ -359,8 +544,8 @@ local function UpdateList()
     end
     for i = nHead + 1, #heads do heads[i]:Hide() end
     for i = nRow + 1, #rows do rows[i]:Hide() end
+    for i = nCard + 1, #cards do cards[i]:Hide() end
     list:SetHeight(math.max(1, y))
-    tip:SetShown(#chars < 2) -- con dos personajes ya se sabe como va
 end
 
 -- ------------------------------------------
@@ -370,18 +555,29 @@ end
 local function UpdateFooter(char, outfit)
     local mine = char == ns.me
     local on = mine and outfit ~= nil and T.GetActiveOutfitID() == outfit.id
+    local copied = selGUID == COPIES
     local why = "" -- en el centro del visor: por que no hay modelo
-    if not outfit then
+    if copied then
+        why = not outfit and L.COPIES_EMPTY or ""
+    elseif not outfit then
         why = #ns.me.outfits == 0 and L.EMPTY or ""
     elseif not outfit.slots then
         why = mine and not ns.needVendor and L.READING or L.NEED_VENDOR
     end
     hint:SetText(why)
+    hint.icon:SetShown(copied and not outfit)
     controls:SetShown(outfit ~= nil and outfit.slots ~= nil)
-    note:SetText(outfit and not mine and L.ALT_HINT:format(ClassColored(char)) or "")
+    note:SetText(outfit and (copied and L.COPY_HINT or not mine and L.ALT_HINT:format(ClassColored(char))) or "")
+    note:SetPoint("BOTTOM", 0, copied and 4 or 14)
     title:SetText(outfit and outfit.name or "")
-    subtitle:SetText(not outfit and "" or ClassColored(char)
-        .. (on and "  |cff20ff20" .. L.WORN_NOW .. "|r" or not mine and "  |cffa0a0a0" .. LastSeen(char) .. "|r" or ""))
+    local who = outfit and ClassColored(char, copied and LOCALIZED_CLASS_NAMES_MALE[char.class])
+    subtitle:SetText(not outfit and "" or who .. (on and "  |cff20ff20" .. L.WORN_NOW .. "|r"
+        or not mine and "  |cffa0a0a0" .. LastSeen(char, copied and L.COPIED_ON) .. "|r" or ""))
+    progress:SetShown(copied and outfit ~= nil)
+    if copied and outfit then
+        progress.text:SetText(L.COPY_OWNED:format(SetProgress(progress.bar, outfit, Enum.StatusBarInterpolation.ExponentialEaseOut)))
+    end
+    for i, tab in ipairs(tabs) do tab:SetChecked((i == 2) == copied) end
     panel.back:SetAtlas("dressingroom-background-" .. (char or ns.me).class:lower())
     -- Destello del suelo al ponerselo, como al guardar en el transfigurador
     local active = T.GetActiveOutfitID()
@@ -406,26 +602,24 @@ function ns.Refresh()
 end
 
 local shown -- piezas que lleva el modelo, para no repetirlo si no cambian
-local function Signature(outfit)
-    local parts = {}
-    for _, s in ipairs(ns.SLOTS) do
-        local p = outfit and outfit.slots and outfit.slots[s[1]]
-        parts[#parts + 1] = p and table.concat({ p.id, p.sec or 0, p.ill or 0 }, ":") or "-"
-    end
-    return table.concat(parts, ",")
-end
 
 -- Han cambiado los datos guardados o el atuendo puesto
 function ns.OnChanged()
     if not (frame and frame:IsShown()) then return end
     local _, outfit = Selected()
     if not outfit then -- el primero, o el que lleva puesto
-        local active = ns.FindOutfit(ns.me, T.GetActiveOutfitID()) or ns.me.outfits[1]
-        selGUID, selID = ns.myGUID, active and active.id
+        ns.CloseFinder()
+        local first
+        if selGUID == COPIES then
+            first = ns.db.copies.outfits[1]
+        else
+            selGUID, first = ns.myGUID, ns.FindOutfit(ns.me, T.GetActiveOutfitID()) or ns.me.outfits[1]
+        end
+        selID = first and first.id
         _, outfit = Selected()
     end
     ns.Refresh()
-    local signature = tostring(selGUID) .. tostring(selID) .. Signature(outfit)
+    local signature = tostring(selGUID) .. tostring(selID) .. ns.Signature(outfit)
     if signature ~= shown then
         shown = signature
         ShowModel()
@@ -435,6 +629,28 @@ end
 function ns.Toggle()
     if InCombatLockdown() then return ns.Print(L.IN_COMBAT) end
     frame:SetShown(not frame:IsShown())
+end
+
+local function SetPage(copies)
+    if (selGUID == COPIES) == copies then return end
+    search:SetText("")
+    search:ClearFocus()
+    Select(awayGUID or copies and COPIES or ns.myGUID, awayID)
+    list:GetParent():SetVerticalScroll(0)
+    Reveal()
+end
+
+-- Un atuendo recien copiado: la ventana, abierta en el (en combate no se puede: queda para luego)
+function ns.ShowCopy(id)
+    Select(COPIES, id)
+    if InCombatLockdown() then
+        ns.Print(L.COPY_DONE:format(ns.FindOutfit(ns.db.copies, id).name))
+    else
+        frame:Show()
+        list:GetParent():SetVerticalScroll(0)
+        Reveal()
+        glow.anim:Restart()
+    end
 end
 
 function ns.ApplyScale()
@@ -482,6 +698,18 @@ local function CreateList()
     tip = side:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
     tip:SetPoint("BOTTOM", 0, 10)
     tip:SetSize(LIST_WIDTH - 28, 36)
+end
+
+-- Pestana lateral, la de la ventana de personaje
+local function CreateTab(i, text)
+    local tab = CreateFrame("Frame", nil, frame, "LargeSideTabButtonTemplate")
+    tab:SetPoint("TOPLEFT", frame, "TOPRIGHT", 0, -30 - (i - 1) * tab:GetHeight())
+    tab.tooltipText = text
+    tab:SetCustomOnMouseUpHandler(function(_, button, inside) -- con mando, inside no llega
+        if button == "LeftButton" and inside ~= false then SetPage(i == 2) end
+    end)
+    tabs[i] = tab
+    return tab.Icon
 end
 
 -- Visor: fondo de la clase, modelo, piezas a los lados y titulo encima
@@ -538,11 +766,29 @@ local function CreateViewer()
     hint = over:CreateFontString(nil, "ARTWORK", "GameFontHighlightLarge")
     hint:SetPoint("CENTER")
     hint:SetWidth(380)
+    hint.icon = Atlas(over, "ARTWORK", "transmog-icon-ui", 72)
+    hint.icon:ClearAllPoints()
+    hint.icon:SetPoint("BOTTOM", hint, "TOP", 0, 18)
     note = over:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     note:SetPoint("BOTTOM", 0, 14)
     note:SetSize(270, 34)
-    for i, inv in ipairs(LEFT) do CreatePiece(over, inv, "TOPLEFT", 16, -SLOT_TOP - (i - 1) * SLOT_STEP) end
-    for i, inv in ipairs(RIGHT) do CreatePiece(over, inv, "TOPRIGHT", -16, -SLOT_TOP - (i - 1) * SLOT_STEP) end
+    for i, inv in ipairs(LEFT) do CreatePiece(over, inv, "TOPLEFT", 16, i) end
+    for i, inv in ipairs(RIGHT) do CreatePiece(over, inv, "TOPRIGHT", -16, i) end
+
+    -- Copiados: en el sitio del boton de ponerselo, cuantas piezas tienes ya
+    progress = CreateFrame("Frame", nil, over)
+    progress:SetSize(250, 32)
+    progress:SetPoint("BOTTOM", 0, 36)
+    local groove = progress:CreateTexture(nil, "BACKGROUND")
+    groove:SetAllPoints()
+    groove:SetAtlas("common-stat-bar-heavy-bg")
+    progress.bar = CreateBar(progress)
+    progress.bar:SetPoint("TOPLEFT", 9, -8)
+    progress.bar:SetPoint("BOTTOMRIGHT", -9, 9)
+    progress.text = progress.bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    progress.text:SetPoint("CENTER")
+
+    ns.CreateFinder(over)
 
     -- Zoom, giro y volver al sitio: los del juego
     controls = CreateFrame("Frame", nil, over, "ModelSceneControlFrameTemplate")
@@ -553,10 +799,7 @@ local function CreateViewer()
             if ns.GamepadActive and ns.GamepadActive() then self:RotateStep() end
         end)
     end
-    scene.resetCallback = function() -- rehace sus actores
-        scene.previousActor = nil
-        ShowModel()
-    end
+    scene.resetCallback = ShowModel
 end
 
 function ns.CreateMain()
@@ -582,10 +825,17 @@ function ns.CreateMain()
     frame:Hide()
     tinsert(UISpecialFrames, "TransmogOutfitsForeverFrame") -- Escape la cierra
     ns.GamepadNavFor(frame)
+    frame.padGoBack = ns.CloseFinder -- con el buscador de piezas abierto, B lo cierra a el
 
     CreateList()
     CreateViewer()
     tip:SetText(L.ALTS_TIP)
+    local face = CreateTab(1, L.MY_CHARACTERS)
+    face:SetSize(50, 50)
+    local helm = CreateTab(2, L.COPIES)
+    helm:SetAtlas("transmog-icon-ui")
+    helm:SetSize(46, 46)
+    frame:SetClampRectInsets(0, tabs[1]:GetWidth(), 0, 0) -- las pestanas tampoco se salen de la pantalla
 
     -- Opciones, junto a la X
     local gear = CreateFrame("Button", nil, frame)
@@ -615,11 +865,12 @@ function ns.CreateMain()
 
     frame:SetScript("OnShow", function()
         PlaySound(SOUNDKIT.UI_TRANSMOG_OPEN_WINDOW)
+        SetPortraitTexture(face, "player")
+        face:SetTexCoord(0.03125, 0.96875, 0.03125, 0.96875)
         open[ns.myGUID] = true
         lastActive = nil
         scene:TransitionToModelSceneID(SCENE_ID, CAMERA_TRANSITION_TYPE_IMMEDIATE, CAMERA_MODIFICATION_TYPE_DISCARD, true)
         shown = nil
-        scene.previousActor = nil -- la escena acaba de rehacer sus actores
         ns.OnChanged()
         controls:UpdateLayout() -- el zoom depende de la camara, que ya existe
         if selGUID == ns.myGUID and selID then ns.ReadFirst(selID) end
@@ -628,6 +879,7 @@ function ns.CreateMain()
         PlaySound(SOUNDKIT.UI_TRANSMOG_CLOSE_WINDOW)
         search:SetText("")
         search:ClearFocus()
+        ns.CloseFinder()
     end)
 
     local reopen, waiting

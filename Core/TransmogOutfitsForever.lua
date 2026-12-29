@@ -14,10 +14,13 @@ local T = C_TransmogOutfitInfo
 --     minimap = {}, scale = 1, pos = { punto, punto de la pantalla, x, y },
 --     chars = { [GUID] = { name, realm, class, raceID, raceFile, sex, seen, outfits = {
 --         { id, index, name, icon, sit, slots = { [ranura] = { id, sec, ill, tex, worn, hidden } } } } } },
+--     copies = { outfits = { { id, guid, name, class, raceID, raceFile, sex, seen, slots }, ... } },
 -- }
+-- Una copia (el atuendo de un jugador inspeccionado) es a la vez su atuendo y su personaje.
 
 ns.BRAND = "|cffd597ff"
 ns.NAME = "Transmog Outfits Forever"
+ns.COPIES = "copies" -- en el sitio del GUID: los atuendos copiados
 
 local APPEARANCE, ILLUSION = Enum.TransmogType.Appearance, Enum.TransmogType.Illusion
 local NO_OPTION = Enum.TransmogOutfitSlotOption.None
@@ -103,6 +106,16 @@ function ns.FindOutfit(char, id)
     for _, outfit in ipairs(char.outfits) do
         if outfit.id == id then return outfit end
     end
+end
+
+-- Las piezas de un atuendo en un texto: para saber si dos son iguales
+function ns.Signature(outfit)
+    local parts = {}
+    for _, s in ipairs(ns.SLOTS) do
+        local p = outfit and outfit.slots and outfit.slots[s[1]]
+        parts[#parts + 1] = p and table.concat({ p.id, p.sec or 0, p.ill or 0 }, ":") or "-"
+    end
+    return table.concat(parts, ",")
 end
 
 local function Changed()
@@ -228,6 +241,71 @@ function ns.Forget(guid)
 end
 
 -- ------------------------------------------
+-- Atuendos copiados de otros jugadores
+-- ------------------------------------------
+
+-- list: C_TransmogCollection.GetInspectItemTransmogInfoList(), lo que se ve en cada ranura. No dice
+-- que esta transfigurado: se sabe porque no es la apariencia del objeto que lleva equipado.
+function ns.ReadInspected(unit, list)
+    local slots = {}
+    for _, s in ipairs(ns.SLOTS) do
+        local inv = s[1]
+        local info, item = list[inv], GetInventoryItemLink(unit, inv)
+        local _, source
+        if item then _, source = C_TransmogCollection.GetItemInfo(item) end
+        local id = info and info.appearanceID or 0
+        if id == 0 then id = source or 0 end
+        local hidden = id ~= 0 and C_TransmogCollection.IsAppearanceHiddenVisual(id)
+        if id ~= 0 and (item or not hidden) then -- sin objeto y sin nada que ver: ranura vacia
+            local piece = { id = id, tex = C_TransmogCollection.GetSourceIcon(id),
+                hidden = hidden or nil, worn = id == source or nil }
+            if inv == SHOULDER and info and info.secondaryAppearanceID ~= 0 and info.secondaryAppearanceID ~= id then
+                piece.sec = info.secondaryAppearanceID
+            elseif (inv == MAINHAND or inv == OFFHAND) and info and info.illusionID ~= 0 then
+                piece.ill = info.illusionID
+            end
+            slots[inv] = piece
+        end
+    end
+    return slots
+end
+
+-- Guarda el atuendo de un jugador inspeccionado. Devuelve su id, o nil si el juego no ha dado nada.
+function ns.CopyInspected(unit, list)
+    local copy = { guid = UnitGUID(unit), name = GetUnitName(unit, true), class = select(2, UnitClass(unit)),
+        sex = UnitSex(unit), seen = time(), slots = ns.ReadInspected(unit, list) }
+    if not next(copy.slots) then return end
+    local _, raceFile, raceID = UnitRace(unit)
+    copy.raceFile, copy.raceID = raceFile, raceID
+    local outfits, last = ns.db.copies.outfits, 0
+    for i, old in ipairs(outfits) do
+        if old.guid == copy.guid and ns.Signature(old) == ns.Signature(copy) then
+            copy.id, outfits[i] = old.id, copy -- el mismo otra vez: no se repite
+            return copy.id
+        end
+        last = math.max(last, old.id)
+    end
+    copy.id = last + 1
+    table.insert(outfits, 1, copy) -- el ultimo, arriba
+    return copy.id
+end
+
+function ns.ForgetCopy(id)
+    local outfits = ns.db.copies.outfits
+    for i = #outfits, 1, -1 do
+        if outfits[i].id == id then table.remove(outfits, i) end
+    end
+    Changed()
+end
+
+-- Tienes esa apariencia? Con este objeto o con otro que de el mismo aspecto
+function ns.HasLook(id)
+    local info = C_TransmogCollection.GetAppearanceInfoBySource(id)
+    if info then return info.appearanceIsCollected end
+    return C_TransmogCollection.PlayerHasTransmogItemModifiedAppearance(id)
+end
+
+-- ------------------------------------------
 -- Eventos, comando y menu de addons
 -- ------------------------------------------
 local function Later(delay, fn) -- varios avisos seguidos = una sola llamada
@@ -247,6 +325,7 @@ local EVENTS = {
         ns.CreateMain()
         ns.CreateMinimapButton()
         ns.CreateOptions()
+        ns.HookInspect()
         C_Timer.After(5, ns.Scan)
     end,
     TRANSMOG_OUTFITS_CHANGED = ScanNewSoon,       -- comprado, renombrado...
@@ -272,6 +351,7 @@ events:SetScript("OnEvent", function(self, event, ...)
     -- A la izquierda del minimapa: en 225, lo normal de LibDBIcon, se amontonan los de otros addons
     ns.db.minimap.minimapPos = ns.db.minimap.minimapPos or 180
     ns.db.chars = ns.db.chars or {}
+    ns.db.copies = ns.db.copies or { outfits = {} }
     ns.db.scale = ns.db.scale or 1
     for name in pairs(EVENTS) do self:RegisterEvent(name) end
 end)

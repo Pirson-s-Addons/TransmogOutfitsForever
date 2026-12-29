@@ -1,5 +1,5 @@
 ## Interface: 16001, 16002
-## Version: 1.00
+## Version: 1.01
 ## Author: Pirson
 ## IconTexture: Interface\AddOns\TransmogOutfitsForever\img\icon_tof
 ## Title: |cffd597ffTransmog Outfits Forever|r
@@ -132,5 +132,7 @@ Core/TransmogOutfitsForever.lua
 UI/GamepadNav.lua
 UI/About.lua
 UI/Minimap.lua
+UI/Finder.lua
 UI/Main.lua
+UI/Inspect.lua
 UI/Options.lua

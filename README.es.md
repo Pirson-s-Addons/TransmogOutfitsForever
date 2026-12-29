@@ -32,6 +32,8 @@ Tus atuendos de transfiguración, fuera del transfigurador. **Transmog Outfits F
 
 - **Cámbiate donde quieras.** Elige un atuendo y pulsa «Ponerme el atuendo». De misiones o en la ciudad, sin ir al transfigurador. Con «Mostrar mi equipo» vuelves a tu armadura real.
 - **Todos tus personajes en un sitio.** Entra una vez con cada uno y sus atuendos se quedan guardados, listos para verlos desde cualquier otro.
+- **Copia el atuendo de otros jugadores.** Inspecciona a un jugador y pulsa el icono de transfiguración de la esquina de su modelo. Se queda guardado en su propia pestaña, como una postal con el escenario de su clase y una barra con cuántas de sus piezas tienes ya.
+- **Encuentra cualquier pieza.** Pulsa una pieza para ver si tienes esa apariencia, todos los objetos que la dan, de qué tipo de sitio sale cada uno y su enlace de Wowhead. Con [Dungeon Quest Atlas](https://www.curseforge.com/wow/addons/dungeon-quest-atlas) instalado salen también el jefe y la mazmorra, si los conoce.
 - **Vista previa en 3D.** Gira y acerca el modelo antes de cambiarte. El fondo cambia según la clase del personaje.
 - **Cada pieza, de un vistazo.** El marco morado es una transfiguración, el de bronce es tu equipo, y las ranuras ocultas o vacías también se distinguen. Pasa el ratón por una pieza para ver qué objeto es.
 - **Buscador.** Escribe el nombre de un atuendo o de un personaje.
@@ -43,6 +45,9 @@ Tus atuendos de transfiguración, fuera del transfigurador. **Transmog Outfits F
 - `/tof`, el botón del minimapa o el menú de addons abren el ropero. También puedes ponerle una tecla en **Opciones → Atajos de teclado → AddOns**.
 - Pulsa un atuendo para verlo y luego **Ponerme el atuendo**.
 - Pulsa el nombre de un personaje para mostrar u ocultar sus atuendos.
+- Las pestañas de la derecha cambian entre tus personajes y los atuendos copiados.
+- Inspecciona a un jugador y pulsa el icono de transfiguración para copiar su atuendo. Para borrar una copia, pulsa su icono rojo (o haz clic derecho en ella).
+- Pulsa una pieza para ver dónde conseguirla. En las armas, con clic derecho.
 - `/tof options` abre las opciones: botón del minimapa y tamaño de la ventana.
 
 ## Notas
@@ -50,6 +55,7 @@ Tus atuendos de transfiguración, fuera del transfigurador. **Transmog Outfits F
 - Los atuendos se crean y se editan en el transfigurador; este addon los enseña y cambia entre ellos.
 - Puedes ver los atuendos de otro personaje, pero para ponértelos tienes que entrar con él.
 - WoW no dice a los addons qué aspecto tienen tus otros personajes: sus atuendos salen sobre el personaje con el que estás, con la raza del otro cuando el juego lo permite.
+- Los atuendos copiados sirven para verlos y buscar sus piezas; para ponerte uno, móntalo en el transfigurador. Salen sobre tu personaje, con la raza del otro jugador.
 - La ventana se cierra al empezar un combate y vuelve al acabar.
 - Solo para WoW Forever.
 
