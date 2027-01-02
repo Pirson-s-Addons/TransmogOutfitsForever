@@ -12,6 +12,7 @@ local T = C_TransmogOutfitInfo
 --
 -- TransmogOutfitsForeverDB = {
 --     minimap = {}, scale = 1, pos = { punto, punto de la pantalla, x, y },
+--     mini = { shown, pinned, vertical, preview, lock, scale, x, y }, -- mini ropero (UI/Mini.lua)
 --     chars = { [GUID] = { name, realm, class, raceID, raceFile, sex, seen, outfits = {
 --         { id, index, name, icon, sit, slots = { [ranura] = { id, sec, ill, tex, worn, hidden } } } } } },
 --     copies = { outfits = { { id, guid, name, class, raceID, raceFile, sex, seen, slots }, ... } },
@@ -120,6 +121,7 @@ end
 
 local function Changed()
     if ns.OnChanged then ns.OnChanged() end
+    if ns.UpdateMini then ns.UpdateMini() end
 end
 
 -- Guarda las piezas del atuendo que se esta viendo, salvo que tenga cambios sin pagar.
@@ -323,6 +325,7 @@ local EVENTS = {
     PLAYER_LOGIN = function()
         LoadMe()
         ns.CreateMain()
+        ns.CreateMini()
         ns.CreateMinimapButton()
         ns.CreateOptions()
         ns.HookInspect()
@@ -353,6 +356,7 @@ events:SetScript("OnEvent", function(self, event, ...)
     ns.db.chars = ns.db.chars or {}
     ns.db.copies = ns.db.copies or { outfits = {} }
     ns.db.scale = ns.db.scale or 1
+    ns.db.mini = ns.db.mini or { preview = true, scale = 1 }
     for name in pairs(EVENTS) do self:RegisterEvent(name) end
 end)
 
@@ -365,5 +369,6 @@ BINDING_NAME_TRANSMOGOUTFITSFOREVER_TOGGLE = L.BINDING_TOGGLE
 
 SLASH_TRANSMOGOUTFITSFOREVER1 = "/tof"
 SlashCmdList.TRANSMOGOUTFITSFOREVER = function(msg)
-    if msg:lower():find("^%s*opt") then ns.OpenOptions() else ns.Toggle() end
+    msg = msg:lower()
+    if msg:find("^%s*opt") then ns.OpenOptions() elseif msg:find("^%s*mini") then ns.ToggleMini() else ns.Toggle() end
 end

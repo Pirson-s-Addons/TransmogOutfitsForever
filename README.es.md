@@ -38,6 +38,7 @@ Tus atuendos de transfiguración, fuera del transfigurador. **Transmog Outfits F
 - **Cada pieza, de un vistazo.** El marco morado es una transfiguración, el de bronce es tu equipo, y las ranuras ocultas o vacías también se distinguen. Pasa el ratón por una pieza para ver qué objeto es.
 - **Buscador.** Escribe el nombre de un atuendo o de un personaje.
 - **Tus nombres e iconos.** Cada atuendo sale con el nombre y el icono que le pusiste en el transfigurador.
+- **Mini ropero.** Encoge la ventana a un solo icono que puedes arrastrar a cualquier sitio de la pantalla. Pasa el ratón para ver los atuendos de este personaje, con vista previa en 3D, y haz clic en uno para ponértelo. Sigue en pantalla en combate.
 - **Ratón y mando**, en 20 idiomas.
 
 ## Uso
@@ -48,7 +49,8 @@ Tus atuendos de transfiguración, fuera del transfigurador. **Transmog Outfits F
 - Las pestañas de la derecha cambian entre tus personajes y los atuendos copiados.
 - Inspecciona a un jugador y pulsa el icono de transfiguración para copiar su atuendo. Para borrar una copia, pulsa su icono rojo (o haz clic derecho en ella).
 - Pulsa una pieza para ver dónde conseguirla. En las armas, con clic derecho.
-- `/tof options` abre las opciones: botón del minimapa y tamaño de la ventana.
+- La flecha roja de la barra de título, o `/tof mini`, convierte la ventana en el mini ropero. Haz clic en su icono para dejar fijos los atuendos, arrástralo para moverlo y usa el clic derecho para elegir su tamaño y si se despliega en horizontal o en vertical. Al hacer clic en el atuendo que llevas puesto vuelves a tu equipo.
+- `/tof options` abre las opciones: botón del minimapa, tamaño de la ventana y mini ropero.
 
 ## Notas
 

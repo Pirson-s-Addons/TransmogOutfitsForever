@@ -38,6 +38,7 @@ Your saved transmog outfits, out of the transmogrifier. **Transmog Outfits Forev
 - **Every piece at a glance.** Purple frames are transmogs, bronze ones are your own gear, and hidden or empty slots have their own look. Hover a piece to see which item it is.
 - **Search.** Type an outfit's or a character's name.
 - **Your names and icons.** Outfits show the name and icon you gave them at the transmogrifier.
+- **Mini wardrobe.** Shrink the window into a single icon you can drag anywhere on the screen. Hover over it to see this character's outfits, with a 3D preview, and click one to wear it. It stays on screen in combat.
 - **Mouse and gamepad**, in 20 languages.
 
 ## Usage
@@ -48,7 +49,8 @@ Your saved transmog outfits, out of the transmogrifier. **Transmog Outfits Forev
 - The tabs on the right side switch between your characters and the copied outfits.
 - Inspect a player and click the transmog icon to copy their outfit. To delete a copy, click its red icon (or right-click it).
 - Click a piece to find where to get it. On weapons, use right-click.
-- `/tof options` opens the options: minimap button and window size.
+- The red arrow in the title bar, or `/tof mini`, turns the window into the mini wardrobe. Click its icon to keep the outfits open, drag it to move it and right-click it to choose its size and whether it opens horizontally or vertically. Clicking the outfit you are wearing shows your own gear again.
+- `/tof options` opens the options: minimap button, window size and mini wardrobe.
 
 ## Notes
 

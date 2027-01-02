@@ -19,7 +19,7 @@ local LIST_WIDTH = 290 -- la tarjeta de un atuendo elegido necesita 200 de ancho
 local HEAD_HEIGHT, ROW_HEIGHT, CARD_HEIGHT = 32, 48, 66
 local ROW_WIDTH = LIST_WIDTH - 30
 local SLOT, SLOT_STEP, SLOT_TOP = 50, 55, 92
-local SCENE_ID = 290 -- la escena de la ventana de transfigurar
+ns.SCENE_ID = 290 -- la escena de la ventana de transfigurar
 local COPIES = ns.COPIES -- "personaje" de los atuendos copiados
 local QUESTION_MARK = 134400 -- icono de los atuendos a los que no se les ha puesto uno
 local CHEST, MAINHAND, OFFHAND, RANGED = 5, 16, 17, 18
@@ -56,7 +56,7 @@ end
 
 -- Sin icono propio, el de su pechera o, si no lleva, el de su primera pieza: mas facil de
 -- distinguir que un signo de interrogacion
-local function OutfitIcon(outfit)
+function ns.OutfitIcon(outfit)
     if outfit.icon and outfit.icon ~= 0 and outfit.icon ~= QUESTION_MARK then return outfit.icon end
     local slots = outfit.slots or {}
     if slots[CHEST] and slots[CHEST].tex then return slots[CHEST].tex end
@@ -70,43 +70,41 @@ end
 -- Modelo
 -- ------------------------------------------
 
-local function PutOn(actor, inv, piece)
-    if not piece or piece.id == 0 then return actor:UndressSlot(inv) end
-    local info = ItemUtil.CreateItemTransmogInfo(piece.id, piece.sec, piece.ill)
-    if inv == MAINHAND then info:ConfigureSecondaryForMainHand(false) end
-    local slot = inv
-    if inv == RANGED then slot = nil end -- las armas a distancia, sin ranura, como hace el juego
-    if actor:SetItemTransmogInfo(info, slot) == Enum.ItemTryOnReason.DataPending then
-        pending = true -- vuelve a intentarlo en TRANSMOG_COLLECTION_ITEM_UPDATE
-        actor:UndressSlot(inv)
+-- Viste al actor con las piezas de un atuendo. Devuelve true si falta el dato de alguna: hay que
+-- repetirlo en TRANSMOG_COLLECTION_ITEM_UPDATE. Tambien para la vista previa de UI/Mini.lua.
+function ns.DressActor(actor, slots, ranged)
+    local waiting = false
+    local function PutOn(inv, piece)
+        if not piece or piece.id == 0 then return actor:UndressSlot(inv) end
+        local info = ItemUtil.CreateItemTransmogInfo(piece.id, piece.sec, piece.ill)
+        if inv == MAINHAND then info:ConfigureSecondaryForMainHand(false) end
+        local slot = inv
+        if inv == RANGED then slot = nil end -- las armas a distancia, sin ranura, como hace el juego
+        if actor:SetItemTransmogInfo(info, slot) == Enum.ItemTryOnReason.DataPending then
+            waiting = true
+            actor:UndressSlot(inv)
+        end
     end
-end
-
-local function Dress()
-    local _, outfit = Selected()
-    local actor = scene.previousActor
-    pending = false
-    if not (actor and outfit and outfit.slots) then return end
-    local slots = outfit.slots
-    local ranged = showRanged and slots[RANGED]
+    ranged = ranged and slots[RANGED]
     for _, s in ipairs(ns.SLOTS) do
-        if s[1] < MAINHAND or s[1] == 19 then PutOn(actor, s[1], slots[s[1]]) end
+        if s[1] < MAINHAND or s[1] == 19 then PutOn(s[1], slots[s[1]]) end
     end
     -- La secundaria antes: la principal puede quitarla si es de dos manos
-    PutOn(actor, OFFHAND, not ranged and slots[OFFHAND] or nil)
-    PutOn(actor, MAINHAND, not ranged and slots[MAINHAND] or nil)
-    if ranged then PutOn(actor, RANGED, ranged) end
+    PutOn(OFFHAND, not ranged and slots[OFFHAND] or nil)
+    PutOn(MAINHAND, not ranged and slots[MAINHAND] or nil)
+    if ranged then PutOn(RANGED, ranged) end
+    return waiting
 end
 
-function ShowModel()
-    local char, outfit = Selected()
+-- Pone el cuerpo de un personaje en la escena (sin personaje, la vacia) y devuelve su actor
+function ns.LoadActor(where, char)
     -- Cada raza usa un actor distinto y el juego los reaprovecha, con el modelo que tuvieran, al abrir
     -- la ventana: se vacian todos o se ven dos personajes a la vez
-    for actor in scene:EnumerateActiveActors() do actor:ClearModel() end
-    scene.previousActor = nil
-    if not (outfit and outfit.slots) then return end
+    for actor in where:EnumerateActiveActors() do actor:ClearModel() end
+    where.previousActor = nil
+    if not char then return end
     local mine = char == ns.me
-    local actor = scene:GetPlayerActor(nil, nil, char.raceFile, char.sex) or scene:GetPlayerActor()
+    local actor = where:GetPlayerActor(nil, nil, char.raceFile, char.sex) or where:GetPlayerActor()
     if not actor then return end
     local native = PlayerUtil.ShouldUseNativeFormInModelScene()
     -- El juego no guarda la cara de los demas personajes: sale el tuyo con la raza del otro
@@ -114,8 +112,19 @@ function ShowModel()
     if not actor:SetModelByUnit("player", false, true, false, native, false, race) and race then
         actor:SetModelByUnit("player", false, true, false, native)
     end
-    scene.previousActor = actor
-    Dress()
+    where.previousActor = actor
+    return actor
+end
+
+local function Dress()
+    local _, outfit = Selected()
+    local actor = scene.previousActor
+    pending = actor and outfit and outfit.slots and ns.DressActor(actor, outfit.slots, showRanged) or false
+end
+
+function ShowModel()
+    local char, outfit = Selected()
+    if ns.LoadActor(scene, outfit and outfit.slots and char) then Dress() end
 end
 
 -- ------------------------------------------
@@ -476,7 +485,7 @@ local function UpdateCopies(query)
             row.guid, row.id = COPIES, copy.id
             row:SetPoint("TOPLEFT", 0, -(n - 1) * CARD_HEIGHT)
             SetScenery(row.scenery, copy.class, ROW_WIDTH - 4, CARD_HEIGHT - 10)
-            row.icon:SetTexture(OutfitIcon(copy))
+            row.icon:SetTexture(ns.OutfitIcon(copy))
             row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
             row.name:SetText(ClassColored(copy))
             row.date:SetText(LastSeen(copy, "%s"))
@@ -528,7 +537,7 @@ local function UpdateList()
                 local chosen = guid == selGUID and outfit.id == selID
                 local on = guid == ns.myGUID and outfit.id == active
                 local sub = on and "|cff20ff20" .. L.WORN_NOW .. "|r" or outfit.sit or ""
-                row.icon:SetTexture(OutfitIcon(outfit))
+                row.icon:SetTexture(ns.OutfitIcon(outfit))
                 row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
                 row.name:SetText(outfit.name)
                 row.name:SetFontObject(chosen and "GameFontHighlight" or "GameFontNormal")
@@ -852,6 +861,26 @@ function ns.CreateMain()
     end)
     gear:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+    -- Encoger la ventana al mini ropero (UI/Mini.lua), con el boton de minimizar del juego
+    local shrink = CreateFrame("Button", nil, frame)
+    shrink:SetSize(22, 22)
+    shrink:SetPoint("TOPRIGHT", -47, 0)
+    shrink:SetFrameLevel(frame.CloseButton:GetFrameLevel())
+    shrink:SetNormalAtlas("RedButton-Condense")
+    shrink:SetPushedAtlas("RedButton-Condense-Pressed")
+    shrink:SetHighlightAtlas("RedButton-Highlight", "ADD")
+    shrink:SetScript("OnClick", function(self)
+        ns.ShowMini(self)
+        frame:Hide()
+    end)
+    shrink:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(L.MINI)
+        GameTooltip:AddLine(L.MINI_BUTTON_TOOLTIP, 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+    end)
+    shrink:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
     wear = CreateFrame("Button", "TransmogOutfitsForeverWear", frame, "SharedButtonLargeTemplate,SecureActionButtonTemplate")
     wear:SetSize(230, 34)
     -- Centrado bajo el visor, pero anclado a la ventana: el juego no deja que un boton seguro
@@ -869,7 +898,7 @@ function ns.CreateMain()
         face:SetTexCoord(0.03125, 0.96875, 0.03125, 0.96875)
         open[ns.myGUID] = true
         lastActive = nil
-        scene:TransitionToModelSceneID(SCENE_ID, CAMERA_TRANSITION_TYPE_IMMEDIATE, CAMERA_MODIFICATION_TYPE_DISCARD, true)
+        scene:TransitionToModelSceneID(ns.SCENE_ID, CAMERA_TRANSITION_TYPE_IMMEDIATE, CAMERA_MODIFICATION_TYPE_DISCARD, true)
         shown = nil
         ns.OnChanged()
         controls:UpdateLayout() -- el zoom depende de la camara, que ya existe

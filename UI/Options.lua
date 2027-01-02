@@ -73,15 +73,77 @@ local function CreateGeneral()
     AddTooltip(scale, L.SCALE_TOOLTIP)
     Line(-222)
 
+    -- Mini ropero (UI/Mini.lua): todo depende de su interruptor
+    Label(-238, HEADER .. L.MINI .. "|r", "GameFontNormal")
+    local checks, ways, size = {}, {}, nil
+    local function RefreshMini()
+        local mini = ns.db.mini
+        for key, check in pairs(checks) do
+            check:SetChecked(mini[key] == true)
+            if key ~= "shown" then
+                check:SetEnabled(mini.shown == true)
+                check:SetAlpha(mini.shown and 1 or 0.5)
+            end
+        end
+        for i, way in ipairs(ns.MINI_DIRECTIONS) do
+            ways[i]:SetChecked((mini.vertical == true) == way[1])
+            ways[i]:SetEnabled(mini.shown == true)
+            ways[i]:SetAlpha(mini.shown and 1 or 0.5)
+        end
+        size:SetEnabled(mini.shown == true)
+        size:SetAlpha(mini.shown and 1 or 0.5)
+    end
+    local function Check(key, label, y, indent)
+        local check = CreateFrame("CheckButton", "TransmogOutfitsForever_Mini_" .. key, panel, "InterfaceOptionsCheckButtonTemplate")
+        check:SetPoint("TOPLEFT", x + indent, y)
+        _G[check:GetName() .. "Text"]:SetText(L[label])
+        check:SetScript("OnClick", function(self)
+            ns.SetMini(key, self:GetChecked())
+            RefreshMini()
+        end)
+        AddTooltip(check, L[label .. "_TOOLTIP"])
+        checks[key] = check
+    end
+    Check("shown", "SHOW_MINI", -260, 0)
+    for i, way in ipairs(ns.MINI_DIRECTIONS) do -- en horizontal o en vertical
+        local radio = CreateFrame("CheckButton", "TransmogOutfitsForever_MiniWay" .. i, panel, "UIRadioButtonTemplate")
+        radio:SetPoint("TOPLEFT", x + 25, -270 - i * 22)
+        _G[radio:GetName() .. "Text"]:SetText(L[way[2]])
+        radio:SetScript("OnClick", function()
+            ns.SetMini("vertical", way[1])
+            RefreshMini()
+        end)
+        AddTooltip(radio, L[way[2] .. "_TOOLTIP"])
+        ways[i] = radio
+    end
+    for i, toggle in ipairs(ns.MINI_TOGGLES) do Check(toggle[1], toggle[2], -306 - i * 28, 20) end
+    size = CreateFrame("Slider", "TransmogOutfitsForever_MiniScale", panel, "OptionsSliderTemplate")
+    size:SetPoint("TOPLEFT", x + 26, -414)
+    size:SetWidth(220)
+    size:SetMinMaxValues(70, 150)
+    size:SetValueStep(5)
+    size:SetObeyStepOnDrag(true)
+    _G[size:GetName() .. "Low"]:SetText("70%")
+    _G[size:GetName() .. "High"]:SetText("150%")
+    size:SetScript("OnValueChanged", function(self, value)
+        value = math.floor(value / 5 + 0.5) * 5
+        _G[self:GetName() .. "Text"]:SetText(L.MINI_SCALE .. ": " .. value .. "%")
+        ns.SetMini("scale", value / 100)
+    end)
+    AddTooltip(size, L.MINI_SCALE_TOOLTIP)
+    Line(-458)
+
     local function Refresh()
         minimap:SetChecked(not ns.db.minimap.hide)
         scale:SetValue(ns.db.scale * 100)
+        size:SetValue(ns.db.mini.scale * 100)
+        RefreshMini()
     end
     panel:SetScript("OnShow", Refresh)
 
     local reset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     reset:SetSize(180, 26)
-    reset:SetPoint("TOPLEFT", x, -240)
+    reset:SetPoint("TOPLEFT", x, -474)
     reset:SetText(L.DEFAULTS)
     AddTooltip(reset, L.DEFAULTS_TOOLTIP)
     reset:SetScript("OnClick", function()
@@ -89,6 +151,7 @@ local function CreateGeneral()
         ns.db.scale = 1
         ns.UpdateMinimapButton()
         ns.ApplyScale()
+        ns.ResetMini()
         Refresh()
     end)
     return panel
@@ -104,6 +167,7 @@ function ns.CreateOptions()
         curseforge = "https://www.curseforge.com/wow/addons/transmog-outfits-forever",
         commands = {
             { "/tof", L.CMD_TOGGLE },
+            { "/tof mini", L.CMD_MINI },
             { "/tof options", L.CMD_OPTIONS },
         },
     })
